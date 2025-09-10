@@ -13,7 +13,21 @@ export interface ContentItem {
   streamUrl?: string;
 }
 
-export const mockMovies: ContentItem[] = [
+// Organiza: elimina duplicados por título y ordena alfabéticamente
+function organizeContent<T extends ContentItem>(items: T[]): T[] {
+  const seen = new Set<string>();
+  const unique: T[] = [];
+  for (const item of items) {
+    const key = item.title.trim().toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(item);
+    }
+  }
+  return unique.sort((a, b) => a.title.localeCompare(b.title, 'es', { sensitivity: 'base' }));
+}
+
+const rawMockMovies: ContentItem[] = [
   {
     id: 'Nadie 2',
     title: 'Nadie 2',
@@ -480,6 +494,8 @@ export const mockMovies: ContentItem[] = [
     streamUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4'
   }
 ];
+
+export const mockMovies: ContentItem[] = organizeContent(rawMockMovies);
 
 export const mockSeries: ContentItem[] = [
   {

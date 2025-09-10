@@ -2,7 +2,6 @@
 import React, { useState } from "react";
 import { useProfiles } from "../contexts/ProfileContext";
 import { Plus, Trash2, Edit } from "lucide-react";
-import { useAuth } from "../contexts/AuthContext";
 
 // =======================
 // Modal de PIN
@@ -57,37 +56,47 @@ const PinModal: React.FC<{
 };
 
 // =======================
-// Modal de confirmación con contraseña de la cuenta
+// Modal de confirmación con PIN del perfil
 // =======================
-const PasswordConfirmModal: React.FC<{
+const ProfilePinConfirmModal: React.FC<{
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (password: string) => void;
-}> = ({ isOpen, onClose, onConfirm }) => {
-  const [password, setPassword] = useState("");
+  onConfirm: (pin: string) => void;
+  profileName?: string;
+  action: 'edit' | 'delete';
+}> = ({ isOpen, onClose, onConfirm, profileName, action }) => {
+  const [pin, setPin] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
   const handleSubmit = async () => {
-    if (!password) return;
+    if (!pin) return;
     setSubmitting(true);
-    await onConfirm(password);
+    await onConfirm(pin);
     setSubmitting(false);
-    setPassword("");
+    setPin("");
   };
+
+  const actionText = action === 'edit' ? 'editar' : 'eliminar';
+  const actionTextCapitalized = action === 'edit' ? 'Editar' : 'Eliminar';
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
       <div className="bg-gray-900 rounded-2xl shadow-xl p-8 max-w-sm w-full border border-blue-600/30">
-        <h2 className="text-2xl font-bold text-white mb-4">Confirmar con tu contraseña</h2>
-        <p className="text-sm text-gray-400 mb-4">Por seguridad, ingresa la contraseña de tu cuenta para editar el perfil.</p>
+        <h2 className="text-2xl font-bold text-white mb-4">
+          {actionTextCapitalized} perfil
+        </h2>
+        <p className="text-sm text-gray-400 mb-4">
+          Por seguridad, ingresa el PIN del perfil <span className="text-blue-400 font-semibold">{profileName}</span> para {actionText}.
+        </p>
         <input
           type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white mb-6 focus:outline-none focus:border-blue-500"
-          placeholder="Contraseña de la cuenta"
+          value={pin}
+          onChange={(e) => setPin(e.target.value)}
+          maxLength={6}
+          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white mb-6 focus:outline-none focus:border-blue-500 text-center tracking-widest text-xl"
+          placeholder="••••"
         />
         <div className="flex justify-end gap-4">
           <button
@@ -99,7 +108,7 @@ const PasswordConfirmModal: React.FC<{
           </button>
           <button
             onClick={handleSubmit}
-            disabled={!password || submitting}
+            disabled={!pin || submitting}
             className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:bg-gray-600 disabled:cursor-not-allowed"
           >
             {submitting ? 'Verificando...' : 'Confirmar'}
@@ -215,7 +224,7 @@ const ProfileFormModal: React.FC<{
 };
 
 // =======================
-// Modal de eliminación
+// Modal de eliminación (solo para confirmación final)
 // =======================
 const DeleteConfirmModal: React.FC<{
   isOpen: boolean;
@@ -227,12 +236,12 @@ const DeleteConfirmModal: React.FC<{
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
-      <div className="bg-gray-900 rounded-xl p-6 max-w-sm w-full border border-blue-600/30 text-center">
-        <h2 className="text-2xl font-bold text-white mb-4">Eliminar perfil</h2>
+      <div className="bg-gray-900 rounded-xl p-6 max-w-sm w-full border border-red-600/30 text-center">
+        <h2 className="text-2xl font-bold text-white mb-4">⚠️ Eliminar perfil</h2>
         <p className="text-gray-300 mb-6">
-          ¿Seguro que quieres eliminar el perfil{" "}
-          <span className="text-blue-400 font-semibold">{profileName}</span>?<br />
-          Perderás avatar, nombre y configuraciones.
+          ¿Estás seguro de que quieres eliminar el perfil{" "}
+          <span className="text-red-400 font-semibold">{profileName}</span>?<br />
+          <span className="text-sm text-gray-400">Esta acción no se puede deshacer.</span>
         </p>
         <div className="flex justify-center gap-3">
           <button
@@ -245,7 +254,7 @@ const DeleteConfirmModal: React.FC<{
             onClick={onConfirm}
             className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg"
           >
-            Eliminar
+            Eliminar definitivamente
           </button>
         </div>
       </div>
@@ -261,7 +270,6 @@ const ProfileSelector: React.FC<{ onProfileSelected?: () => void }> = ({
 }) => {
   const { profiles, selectProfile, addProfile, updateProfile, deleteProfile } =
     useProfiles();
-  const { reauthenticate } = useAuth();
 
   const [pinProfile, setPinProfile] = useState<any | null>(null);
   const [pinError, setPinError] = useState("");
@@ -271,9 +279,9 @@ const ProfileSelector: React.FC<{ onProfileSelected?: () => void }> = ({
 
   const [deleteProfileId, setDeleteProfileId] = useState<string | null>(null);
 
-  const [showPasswordPrompt, setShowPasswordPrompt] = useState(false);
-  const [pendingEditProfile, setPendingEditProfile] = useState<any | null>(null);
-  const [passwordError, setPasswordError] = useState<string>("");
+  const [showProfilePinPrompt, setShowProfilePinPrompt] = useState(false);
+  const [pendingAction, setPendingAction] = useState<{ type: 'edit' | 'delete', profile: any } | null>(null);
+  const [profilePinError, setProfilePinError] = useState<string>("");
 
   // Selección con PIN
   const handleSelectProfile = (profile: any) => {
@@ -298,24 +306,54 @@ const ProfileSelector: React.FC<{ onProfileSelected?: () => void }> = ({
     }
   };
 
-  const requestEditWithPassword = (profile: any) => {
-    setPasswordError("");
-    setPendingEditProfile(profile);
-    setShowPasswordPrompt(true);
+  const requestEditWithProfilePin = (profile: any) => {
+    if (!profile.pin) {
+      // Si el perfil no tiene PIN, permitir edición directa
+      setEditProfile(profile);
+      setShowForm(true);
+      return;
+    }
+    
+    setProfilePinError("");
+    setPendingAction({ type: 'edit', profile });
+    setShowProfilePinPrompt(true);
   };
 
-  const handlePasswordConfirm = async (password: string) => {
+  const requestDeleteWithProfilePin = (profile: any) => {
+    if (!profile.pin) {
+      // Si el perfil no tiene PIN, mostrar confirmación directa
+      setDeleteProfileId(profile.id);
+      return;
+    }
+    
+    setProfilePinError("");
+    setPendingAction({ type: 'delete', profile });
+    setShowProfilePinPrompt(true);
+  };
+
+  const handleProfilePinConfirm = async (pin: string) => {
+    if (!pendingAction) return;
+    
     try {
-      setPasswordError("");
-      await reauthenticate(password);
-      setShowPasswordPrompt(false);
-      if (pendingEditProfile) {
-        setEditProfile(pendingEditProfile);
-        setShowForm(true);
-        setPendingEditProfile(null);
+      setProfilePinError("");
+      
+      if (pendingAction.profile.pin !== pin) {
+        setProfilePinError("PIN incorrecto. Intenta nuevamente.");
+        return;
       }
+      
+      setShowProfilePinPrompt(false);
+      
+      if (pendingAction.type === 'edit') {
+        setEditProfile(pendingAction.profile);
+        setShowForm(true);
+      } else if (pendingAction.type === 'delete') {
+        setDeleteProfileId(pendingAction.profile.id);
+      }
+      
+      setPendingAction(null);
     } catch (e) {
-      setPasswordError("Contraseña incorrecta. Intenta nuevamente.");
+      setProfilePinError("Error verificando PIN. Intenta nuevamente.");
     }
   };
 
@@ -342,7 +380,7 @@ const ProfileSelector: React.FC<{ onProfileSelected?: () => void }> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      requestEditWithPassword(profile);
+                      requestEditWithProfilePin(profile);
                     }}
                     className="w-6 h-6 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center text-white text-xs"
                     title="Editar perfil"
@@ -352,7 +390,7 @@ const ProfileSelector: React.FC<{ onProfileSelected?: () => void }> = ({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      setDeleteProfileId(profile.id);
+                      requestDeleteWithProfilePin(profile);
                     }}
                     className="w-6 h-6 bg-red-600 hover:bg-red-700 rounded-full flex items-center justify-center text-white text-xs"
                     title="Eliminar perfil"
@@ -390,17 +428,19 @@ const ProfileSelector: React.FC<{ onProfileSelected?: () => void }> = ({
         profileName={pinProfile?.name}
       />
 
-      <PasswordConfirmModal
-        isOpen={showPasswordPrompt}
+      <ProfilePinConfirmModal
+        isOpen={showProfilePinPrompt}
         onClose={() => {
-          setShowPasswordPrompt(false);
-          setPendingEditProfile(null);
+          setShowProfilePinPrompt(false);
+          setPendingAction(null);
         }}
-        onConfirm={handlePasswordConfirm}
+        onConfirm={handleProfilePinConfirm}
+        profileName={pendingAction?.profile?.name}
+        action={pendingAction?.type || 'edit'}
       />
 
-      {passwordError && (
-        <div className="absolute bottom-20 text-red-500 font-medium">{passwordError}</div>
+      {profilePinError && (
+        <div className="absolute bottom-20 text-red-500 font-medium">{profilePinError}</div>
       )}
 
       <ProfileFormModal

@@ -64,14 +64,14 @@ import type { Channel } from '../types/channel';
     { name: 'EI', url: 'http://177.253.232.83:9088/play/a02w/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'EI' },
     { name: 'FX', url: 'http://177.253.232.83:9088/play/a003/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'FX' },
     { name: 'Food', url: 'http://177.253.232.83:9088/play/a00t/index.m3u8', category: 'entretenimiento', icon: 'fas fa-utensils', description: 'Food Network' },
-    { name: 'Global Media', url: 'http://177.253.232.83:9088/play/a00s/index.m3u8', category: 'entretenimiento', icon: 'fas fa-globe', description: 'Global Media' },
+    //{ name: 'Global Media', url: 'http://177.253.232.83:9088/play/a00s/index.m3u8', category: 'entretenimiento', icon: 'fas fa-globe', description: 'Global Media' },
     { name: 'ID', url: 'http://177.253.232.83:9088/play/a00q/index.m3u8', category: 'entretenimiento', icon: 'fas fa-search', description: 'Investigation Discovery' },
     { name: 'FMH', url: 'http://177.253.232.83:9088/play/a02s/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'FMH' },
     { name: 'Paramount Network', url: 'http://177.253.232.83:9088/play/a00n/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'Paramount Network' },
     { name: 'Start Channel', url: 'http://177.253.232.83:9088/play/a00h/index.m3u8', category: 'entretenimiento', icon: 'fas fa-play', description: 'Start Channel' },
     { name: 'TLC', url: 'http://177.253.232.83:9088/play/a00a/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'TLC' },
     { name: 'Telemundo', url: 'http://177.253.232.83:9088/play/a02v/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'Telemundo' },
-    { name: 'USA Latam', url: 'http://177.253.232.83:9088/play/a007/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'USA Latinoamérica' },
+    //{ name: 'USA Latam', url: 'http://177.253.232.83:9088/play/a007/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'USA Latinoamérica' },
     { name: 'Venevision', url: 'http://177.253.232.83:9088/play/a006/index.m3u8', category: 'entretenimiento', icon: 'fas fa-tv', description: 'Venevisión' },
 
     // Canales de Deportes
@@ -91,13 +91,13 @@ import type { Channel } from '../types/channel';
     { name: 'Bum Televisión', url: 'https://movil.ejeserver.com/live/visiondorada.m3u8', category: 'entretenimiento', icon: 'https://i.imgur.com/TerY4iM.png', description: 'Bum Televisión' },
 
     // Canales de Películas
-    { name: 'A3 CINE', url: 'http://177.253.232.83:9088/play/a02q/index.m3u8', category: 'peliculas', icon: 'fas fa-film', description: 'Canal de películas 24/7' },
+    //{ name: 'A3 CINE', url: 'http://177.253.232.83:9088/play/a02q/index.m3u8', category: 'peliculas', icon: 'fas fa-film', description: 'Canal de películas 24/7' },
     { name: 'Cine Canal', url: 'http://177.253.232.83:9088/play/a01s/index.m3u8', category: 'peliculas', icon: 'fas fa-film', description: 'Cine de calidad' },
     { name: 'Cine Familiar HD', url: 'http://177.253.232.83:9088/play/a01f/index.m3u8', category: 'peliculas', icon: 'fas fa-users', description: 'Películas para toda la familia' },
     { name: 'Cine Hispano HD', url: 'http://177.253.232.83:9088/play/a01e/index.m3u8', category: 'peliculas', icon: 'fas fa-film', description: 'Cine en español' },
-    { name: 'Cine Latino', url: 'http://177.253.232.83:9088/play/a02p/index.m3u8', category: 'peliculas', icon: 'fas fa-film', description: 'Películas latinas' },
+    //{ name: 'Cine Latino', url: 'http://177.253.232.83:9088/play/a02p/index.m3u8', category: 'peliculas', icon: 'fas fa-film', description: 'Películas latinas' },
     { name: 'Cine Premium HD', url: 'http://177.253.232.83:9088/play/a01d/index.m3u8', category: 'peliculas', icon: 'fas fa-star', description: 'Cine premium' },
-    { name: 'Multipremier', url: 'http://177.253.232.83:9088/play/a02l/index.m3u8', category: 'peliculas', icon: 'fas fa-star', description: 'Estrenos de películas' },
+    
 
 
       // Música
@@ -113,7 +113,6 @@ import type { Channel } from '../types/channel';
     { name: 'Canal Infantil HD', url: 'http://177.253.232.83:9088/play/a01h/index.m3u8', category: 'infantil', icon: 'fas fa-child', description: 'Contenido infantil' },
     { name: 'Disney Channel', url: 'http://177.253.232.83:9088/play/a014/index.m3u8', category: 'infantil', icon: 'fas fa-magic', description: 'Disney Channel' },
     { name: 'Disney Junior', url: 'http://177.253.232.83:9088/play/a013/index.m3u8', category: 'infantil', icon: 'fas fa-magic', description: 'Disney Junior' },
-    { name: 'Dreamworks Latam', url: 'http://177.253.232.83:9088/play/a012/index.m3u8', category: 'infantil', icon: 'fas fa-dragon', description: 'Dreamworks Latinoamérica' },
     { name: 'Discovery Kids', url: 'http://177.253.232.83:9088/play/a018/index.m3u8', category: 'infantil', icon: 'fas fa-child', description: 'Discovery Kids' },
     { name: 'Discovery Kits', url: 'http://177.253.232.83:9088/play/a017/index.m3u8', category: 'infantil', icon: 'fas fa-child', description: 'Discovery Kits' },
     { name: 'Nick Jr', url: 'http://177.253.232.83:9088/play/a00p/index.m3u8', category: 'infantil', icon: 'fas fa-child', description: 'Nick Jr' },

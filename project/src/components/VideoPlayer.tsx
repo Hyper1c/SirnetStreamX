@@ -8,6 +8,10 @@ interface VideoPlayerProps {
 	onClose: () => void;
 }
 
+function buildProxiedUrl(url: string): string {
+	return `/.netlify/functions/stream-proxy?url=${encodeURIComponent(url)}`;
+}
+
 export const VideoPlayer: React.FC<VideoPlayerProps> = ({ channel, onClose }) => {
 	const videoRef = useRef<HTMLVideoElement>(null);
 	const [isPlaying, setIsPlaying] = useState(true);
@@ -25,8 +29,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ channel, onClose }) =>
 
 		const isHttpsPage = window.location.protocol === 'https:';
 		const isHttpStream = channel.url.startsWith('http:');
-		if (isHttpsPage && isHttpStream) {
-			setError('Este stream usa http y fue bloqueado por el navegador (contenido mixto). Usa una URL https o un proxy https.');
+		const isHls = channel.url.includes('.m3u8');
+
+		// Siempre usar proxy para HLS para evitar CORS/referer; además soluciona mixed-content
+		const sourceUrl = isHls ? buildProxiedUrl(channel.url) : channel.url;
+
+		if (isHttpsPage && isHttpStream && !isHls) {
+			setError('Este stream usa http y fue bloqueado por el navegador (contenido mixto). Usa una URL https o el proxy.');
 			setLoading(false);
 			return;
 		}
@@ -50,14 +59,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ channel, onClose }) =>
 
 		const setupPlayback = async () => {
 			try {
-				// HLS.js para navegadores sin soporte nativo
-				if (Hls.isSupported() && channel.url.includes('.m3u8')) {
-					hls = new Hls({
-						// Ajustes típicos para streams públicos
-						enableWorker: true,
-						lowLatencyMode: true,
-						backBufferLength: 90,
-					});
+				if (Hls.isSupported() && isHls) {
+					hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 90 });
 					hls.on(Hls.Events.ERROR, (_, data) => {
 						if (data?.fatal) {
 							setError('Error fatal de reproducción (HLS).');
@@ -66,11 +69,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({ channel, onClose }) =>
 					});
 					hls.attachMedia(video);
 					hls.on(Hls.Events.MEDIA_ATTACHED, () => {
-						hls?.loadSource(channel.url);
+						hls?.loadSource(sourceUrl);
 					});
 				} else {
-					// Safari/iOS o streams no HLS
-					video.src = channel.url;
+					video.src = sourceUrl;
 				}
 				await video.play().catch(() => {/* autoplay puede fallar si no hubo interacción */});
 			} catch (e) {
